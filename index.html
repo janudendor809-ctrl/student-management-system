@@ -8,19 +8,21 @@
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; padding: 20px; background: #f4f6f9; color: #222; }
-    .container { max-width: 1380px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .container { max-width: 1420px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
     h1 { margin-top: 0; font-size: 24px; }
     .photo-box { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 12px; border: 1px dashed #9aa0a6; border-radius: 8px; background: #fafbfd; flex-wrap: wrap; }
     .photo-preview { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid #ccc; background: #eef3fc; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
     input, select, button { padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; background: #fff; }
     button { background: #1a73e8; color: #fff; border: none; cursor: pointer; font-weight: bold; }
     button:hover { background: #1558b0; }
     .btn-secondary { background: #5f6368; }
     .btn-secondary:hover { background: #474a4d; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
     .btn-green { background: #1e8e3e; }
     .btn-green:hover { background: #166c2e; }
+    .btn-purple { background: #673ab7; }
+    .btn-purple:hover { background: #522b96; }
     .btn-edit { background: #f9ab00; color: #111; padding: 6px 10px; font-size: 12px; margin-right: 6px; }
     .btn-edit:hover { background: #e09600; }
     .btn-del { background: #d93025; padding: 6px 10px; font-size: 12px; }
@@ -50,7 +52,7 @@
       <input type="text" id="studentName" placeholder="Student Name *" required />
       <input type="text" id="fatherName" placeholder="Father Name *" required />
       <input type="text" id="enrollmentNo" placeholder="Enrollment Number *" required />
-      <input type="text" id="className" placeholder="Class (e.g., 1st Year, FY, Sec A) *" required />
+      <input type="text" id="className" placeholder="Class (e.g., Sec A, FY) *" required />
 
       <select id="branch" required>
         <option value="" disabled selected>Select Branch *</option>
@@ -76,15 +78,25 @@
         <option value="Other">Other</option>
       </select>
 
-      <input type="text" id="attendance" placeholder="Attendance (e.g., 85% or Present) *" required />
+      <select id="year" required>
+        <option value="" disabled selected>Select Year *</option>
+        <option value="1st Year">1st Year</option>
+        <option value="2nd Year">2nd Year</option>
+        <option value="3rd Year">3rd Year</option>
+        <option value="4th Year">4th Year</option>
+      </select>
+
+      <input type="text" id="attendance" placeholder="Attendance % (e.g., 75 or 85%) *" required />
       <input type="tel" id="mobileNo" placeholder="Mobile Number *" required />
       <button type="submit" id="submitBtn">Save Student</button>
       <button type="button" id="cancelEditBtn" class="btn-secondary" style="display:none;" onclick="cancelEdit()">Cancel Edit</button>
     </form>
 
     <div class="actions">
-      <input type="text" id="searchInput" placeholder="Search by name, father name, enrollment, class, branch, course, attendance, or mobile..." style="flex: 1; min-width: 260px;" />
+      <input type="text" id="searchInput" placeholder="Search by name, father name, enrollment, class, branch, course, year, attendance, or mobile..." style="flex: 1; min-width: 260px;" />
       <button type="button" class="btn-green" onclick="downloadExcelCSV()">Download CSV (Excel)</button>
+      <button type="button" class="btn-purple" onclick="document.getElementById('csvFileInput').click()">Import Excel (CSV)</button>
+      <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" onchange="importExcelCSV(event)" />
       <button type="button" onclick="loadStudents()">Refresh</button>
     </div>
 
@@ -99,6 +111,7 @@
             <th>Class</th>
             <th>Branch</th>
             <th>Course</th>
+            <th>Year</th>
             <th>Attendance</th>
             <th>Mobile Number</th>
             <th>Action</th>
@@ -120,6 +133,17 @@
 
     function setStatus(msg) {
       document.getElementById("status").textContent = msg;
+    }
+
+    function formatAttendance(val) {
+      const cleaned = String(val || "").trim();
+      if (!cleaned) return "";
+      if (cleaned.endsWith("%")) return cleaned;
+      const num = Number(cleaned.replace("%", "").trim());
+      if (!Number.isNaN(num)) {
+        return `${num}%`;
+      }
+      return cleaned;
     }
 
     function compressPhoto(file) {
@@ -199,7 +223,8 @@
           s.className,
           s.branch,
           s.course,
-          s.attendance,
+          s.year,
+          formatAttendance(s.attendance),
           s.mobileNo
         ].some((val) => (val || "").toLowerCase().includes(q))
       );
@@ -211,7 +236,7 @@
       tbody.innerHTML = "";
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;">No student records found</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;">No student records found</td></tr>`;
         return;
       }
 
@@ -226,7 +251,8 @@
           <td>${escapeHtml(s.className)}</td>
           <td>${escapeHtml(s.branch)}</td>
           <td>${escapeHtml(s.course)}</td>
-          <td>${escapeHtml(s.attendance)}</td>
+          <td>${escapeHtml(s.year || "1st Year")}</td>
+          <td>${escapeHtml(formatAttendance(s.attendance))}</td>
           <td>${escapeHtml(s.mobileNo)}</td>
           <td>
             <button class="btn-edit" onclick="startEdit('${s.id}')">Edit</button>
@@ -252,7 +278,8 @@
       document.getElementById("className").value = student.className || "";
       document.getElementById("branch").value = student.branch || "Computer Science Engineering";
       document.getElementById("course").value = student.course || "B.Tech";
-      document.getElementById("attendance").value = student.attendance || "";
+      document.getElementById("year").value = student.year || "1st Year";
+      document.getElementById("attendance").value = formatAttendance(student.attendance) || "";
       document.getElementById("mobileNo").value = student.mobileNo || "";
 
       document.getElementById("submitBtn").textContent = "Save Changes";
@@ -269,6 +296,7 @@
       document.getElementById("photoPreview").src = DEFAULT_PHOTO;
       document.getElementById("branch").selectedIndex = 0;
       document.getElementById("course").selectedIndex = 0;
+      document.getElementById("year").selectedIndex = 0;
       document.getElementById("submitBtn").textContent = "Save Student";
       document.getElementById("cancelEditBtn").style.display = "none";
       setStatus(`Total students: ${allStudents.length} (Stored in Cloud — visible on Laptop & Phone)`);
@@ -290,7 +318,8 @@
         className: document.getElementById("className").value.trim(),
         branch: document.getElementById("branch").value,
         course: document.getElementById("course").value,
-        attendance: document.getElementById("attendance").value.trim(),
+        year: document.getElementById("year").value,
+        attendance: formatAttendance(document.getElementById("attendance").value),
         mobileNo: document.getElementById("mobileNo").value.trim(),
         updatedAt: new Date().toISOString()
       };
@@ -336,6 +365,7 @@
         "Class",
         "Branch",
         "Course",
+        "Year",
         "Attendance",
         "Mobile Number"
       ];
@@ -346,7 +376,8 @@
         s.className,
         s.branch,
         s.course,
-        s.attendance,
+        s.year || "1st Year",
+        formatAttendance(s.attendance),
         s.mobileNo
       ]);
 
@@ -363,15 +394,84 @@
       URL.revokeObjectURL(url);
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function parseCSVLine(line, delimiter) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        const nextChar = line[i + 1];
+
+        if (char === '"') {
+          if (inQuotes && nextChar === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === delimiter && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+      result.push(current.trim());
+      return result;
     }
 
-    loadStudents();
-  </script>
-</body>
-</html>
+    async function importExcelCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      setStatus("Importing Excel CSV data to Cloud...");
+      const text = (await file.text()).replace(/^\uFEFF/, "");
+      const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
+
+      if (lines.length < 2) {
+        alert("CSV file is empty or has no student rows.");
+        event.target.value = "";
+        await loadStudents();
+        return;
+      }
+
+      const delimiter = lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
+      const headers = parseCSVLine(lines[0], delimiter).map((h) => h.toLowerCase());
+
+      const getCol = (row, names, fallbackIdx) => {
+        for (const name of names) {
+          const idx = headers.indexOf(name);
+          if (idx !== -1 && row[idx] !== undefined) return row[idx];
+        }
+        return row[fallbackIdx] !== undefined ? row[fallbackIdx] : "";
+      };
+
+      for (let i = 1; i < lines.length; i++) {
+        const row = parseCSVLine(lines[i], delimiter);
+        const enrollmentNo = getCol(row, ["enrollment number", "enrollment no"], 2);
+        const studentName = getCol(row, ["student name"], 0);
+        if (!enrollmentNo && !studentName) continue;
+
+        const existing = allStudents.find(
+          (s) =>
+            (enrollmentNo && String(s.enrollmentNo || "").trim().toLowerCase() === enrollmentNo.toLowerCase()) ||
+            (!enrollmentNo && studentName && String(s.studentName || "").trim().toLowerCase() === studentName.toLowerCase())
+        );
+
+        const payload = {
+          studentName: studentName || (existing ? existing.studentName : ""),
+          fatherName: getCol(row, ["father name"], 1) || (existing ? existing.fatherName : ""),
+          enrollmentNo: enrollmentNo || (existing ? existing.enrollmentNo : ""),
+          className: getCol(row, ["class"], 3) || (existing ? existing.className : ""),
+          branch: getCol(row, ["branch"], 4) || (existing ? existing.branch : "Computer Science Engineering"),
+          course: getCol(row, ["course"], 5) || (existing ? existing.course : "B.Tech"),
+          year: getCol(row, ["year"], 6) || (existing ? existing.year : "1st Year"),
+          attendance: formatAttendance(getCol(row, ["attendance"], 7) || (existing ? existing.attendance : "")),
+          mobileNo: getCol(row, ["mobile number", "mobile no"], 8) || (existing ? existing.mobileNo : ""),
+          photo: existing && existing.photo ? existing.photo : DEFAULT_PHOTO,
+          updatedAt: new Date().toISOString()
+        };
+
+        if (existing) {
+          await fetch(`${DB_U
