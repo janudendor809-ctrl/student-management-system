@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,33 +28,33 @@
 <body>
   <div class="container">
     <h1>Student Management System</h1>
-    <div id="status">डेटा लोड हो रहा है...</div>
+    <div id="status">Loading data...</div>
 
     <form id="studentForm">
-      <input type="text" id="enrollmentNo" placeholder="एनरोलमेंट नंबर *" required />
-      <input type="text" id="studentName" placeholder="स्टूडेंट का नाम *" required />
-      <input type="text" id="fatherName" placeholder="फ़ादर का नाम *" required />
-      <input type="tel" id="mobileNo" placeholder="मोबाइल नंबर *" required />
-      <input type="text" id="course" placeholder="कोर्स (जैसे BCA, B.Sc.) *" required />
-      <button type="submit">स्टूडेंट जोड़ें</button>
+      <input type="text" id="enrollmentNo" placeholder="Enrollment Number *" required />
+      <input type="text" id="studentName" placeholder="Student Name *" required />
+      <input type="text" id="fatherName" placeholder="Father Name *" required />
+      <input type="tel" id="mobileNo" placeholder="Mobile Number *" required />
+      <input type="text" id="course" placeholder="Course (e.g., BCA, B.Sc.) *" required />
+      <button type="submit">Add Student</button>
     </form>
 
     <div class="actions">
-      <input type="text" id="searchInput" placeholder="नाम, एनरोलमेंट या कोर्स से खोजें..." style="flex: 1; min-width: 220px;" />
-      <button type="button" class="btn-green" onclick="downloadCSV()">CSV फ़ाइल डाउनलोड करें</button>
-      <button type="button" onclick="loadStudents()">रीफ़्रेश करें</button>
+      <input type="text" id="searchInput" placeholder="Search by name, enrollment, or course..." style="flex: 1; min-width: 220px;" />
+      <button type="button" class="btn-green" onclick="downloadCSV()">Download CSV File</button>
+      <button type="button" onclick="loadStudents()">Refresh</button>
     </div>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>एनरोलमेंट नंबर</th>
-            <th>स्टूडेंट का नाम</th>
-            <th>फ़ादर का नाम</th>
-            <th>मोबाइल नंबर</th>
-            <th>कोर्स</th>
-            <th>एक्शन</th>
+            <th>Enrollment Number</th>
+            <th>Student Name</th>
+            <th>Father Name</th>
+            <th>Mobile Number</th>
+            <th>Course</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody id="studentTableBody"></tbody>
@@ -72,7 +72,7 @@
     }
 
     async function loadStudents() {
-      setStatus("Firebase से डेटा सिंक हो रहा है...");
+      setStatus("Syncing data from Firebase...");
       try {
         const res = await fetch(STUDENTS_ENDPOINT);
         const data = await res.json();
@@ -80,9 +80,9 @@
           ? Object.entries(data).map(([id, item]) => ({ id, ...item }))
           : [];
         renderTable(allStudents);
-        setStatus(`कुल स्टूडेंट्स: ${allStudents.length} (क्लाउड से सिंक है)`);
+        setStatus(`Total students: ${allStudents.length} (synced to cloud)`);
       } catch (err) {
-        setStatus("डेटा लोड करने में समस्या आई।");
+        setStatus("Failed to load data.");
       }
     }
 
@@ -91,7 +91,7 @@
       tbody.innerHTML = "";
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">कोई स्टूडेंट रिकॉर्ड नहीं मिला</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No student records found</td></tr>`;
         return;
       }
 
@@ -103,7 +103,7 @@
           <td>${escapeHtml(s.fatherName)}</td>
           <td>${escapeHtml(s.mobileNo)}</td>
           <td>${escapeHtml(s.course)}</td>
-          <td><button class="btn-del" onclick="deleteStudent('${s.id}')">डिलीट</button></td>
+          <td><button class="btn-del" onclick="deleteStudent('${s.id}')">Delete</button></td>
         `;
         tbody.appendChild(tr);
       });
@@ -120,7 +120,7 @@
         createdAt: new Date().toISOString()
       };
 
-      setStatus("डेटा सेव किया जा रहा है...");
+      setStatus("Saving data...");
       await fetch(STUDENTS_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -132,7 +132,7 @@
     });
 
     async function deleteStudent(id) {
-      setStatus("रिकॉर्ड हटाया जा रहा है...");
+      setStatus("Deleting record...");
       await fetch(`${DB_URL}/students/${id}.json`, { method: "DELETE" });
       await loadStudents();
     }
