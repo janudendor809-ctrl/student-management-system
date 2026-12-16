@@ -1,225 +1,183 @@
 <!DOCTYPE html>
-<html lang="en">
-<meta name="google-site-verification" content="49S0YdXif7jZfbeaUDHe4t_yDxy2NDtvNH_pLCD5mJI" />
+<html lang="hi">
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4950YdX1f7jZfbeaUDHe4t_yOxy2NDtvNH_pLCD5mJI" />
   <title>Student Management System</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      margin: 0;
-      padding: 24px;
-      color: #1e293b;
-    }
-    .box {
-      max-width: 860px;
-      margin: auto;
-      background: #ffffff;
-      padding: 24px;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    }
-    .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    h1 {
-      margin: 0;
-      color: #0f172a;
-    }
-    .stat-badge {
-      background: #eff6ff;
-      color: #1d4ed8;
-      padding: 8px 14px;
-      border-radius: 20px;
-      font-weight: bold;
-      font-size: 14px;
-    }
-    form {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    input {
-      padding: 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 14px;
-      flex: 1;
-      min-width: 140px;
-    }
-    button {
-      padding: 10px 16px;
-      background: #2563eb;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    button:hover {
-      background: #1d4ed8;
-    }
-    .edit-btn {
-      background: #0d9488;
-      padding: 6px 12px;
-      font-size: 13px;
-      margin-right: 6px;
-    }
-    .edit-btn:hover {
-      background: #0f766e;
-    }
-    .del-btn {
-      background: #dc2626;
-      padding: 6px 12px;
-      font-size: 13px;
-    }
-    .del-btn:hover {
-      background: #b91c1c;
-    }
-    #searchInput {
-      width: 100%;
-      box-sizing: border-box;
-      margin-bottom: 18px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    th, td {
-      padding: 10px;
-      text-align: left;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    th {
-      background: #f8fafc;
-    }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; padding: 20px; background: #f4f6f9; color: #222; }
+    .container { max-width: 1050px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    h1 { margin-top: 0; font-size: 24px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    input, button { padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
+    button { background: #1a73e8; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #1558b0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .btn-green { background: #1e8e3e; }
+    .btn-green:hover { background: #166c2e; }
+    .btn-del { background: #d93025; padding: 6px 10px; font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; }
+    th { background: #eef3fc; }
+    #status { margin-bottom: 12px; font-size: 14px; color: #1a73e8; font-weight: bold; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <div class="header-row">
-      <h1>Student Management System</h1>
-      <span class="stat-badge" id="totalBadge">Total Students: 0</span>
-    </div>
+  <div class="container">
+    <h1>Student Management System</h1>
+    <div id="status">डेटा लोड हो रहा है...</div>
 
     <form id="studentForm">
-      <input type="text" id="name" placeholder="Student Name" required />
-      <input type="text" id="roll" placeholder="Roll Number" required />
-      <input type="text" id="course" placeholder="Class / Course" required />
-      <input type="number" id="attendance" placeholder="Attendance (%)" min="0" max="100" required />
-      <button type="submit" id="submitBtn">Add Student</button>
+      <input type="text" id="enrollmentNo" placeholder="एनरोलमेंट नंबर *" required />
+      <input type="text" id="studentName" placeholder="स्टूडेंट का नाम *" required />
+      <input type="text" id="fatherName" placeholder="फ़ादर का नाम *" required />
+      <input type="tel" id="mobileNo" placeholder="मोबाइल नंबर *" required />
+      <input type="text" id="course" placeholder="कोर्स (जैसे BCA, B.Sc.) *" required />
+      <button type="submit">स्टूडेंट जोड़ें</button>
     </form>
 
-    <input type="text" id="searchInput" placeholder="Search by name or roll no..." />
+    <div class="actions">
+      <input type="text" id="searchInput" placeholder="नाम, एनरोलमेंट या कोर्स से खोजें..." style="flex: 1; min-width: 220px;" />
+      <button type="button" class="btn-green" onclick="downloadCSV()">CSV फ़ाइल डाउनलोड करें</button>
+      <button type="button" onclick="loadStudents()">रीफ़्रेश करें</button>
+    </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Roll No</th>
-          <th>Student Name</th>
-          <th>Class / Course</th>
-          <th>Attendance</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="studentTable"></tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>एनरोलमेंट नंबर</th>
+            <th>स्टूडेंट का नाम</th>
+            <th>फ़ादर का नाम</th>
+            <th>मोबाइल नंबर</th>
+            <th>कोर्स</th>
+            <th>एक्शन</th>
+          </tr>
+        </thead>
+        <tbody id="studentTableBody"></tbody>
+      </table>
+    </div>
   </div>
 
   <script>
-    const form = document.getElementById("studentForm");
-    const table = document.getElementById("studentTable");
-    const searchInput = document.getElementById("searchInput");
-    const submitBtn = document.getElementById("submitBtn");
-    const totalBadge = document.getElementById("totalBadge");
+    const DB_URL = "https://student-management-syste-2016c-default-rtdb.firebaseio.com";
+    const STUDENTS_ENDPOINT = `${DB_URL}/students.json`;
+    let allStudents = [];
 
-    let students = JSON.parse(localStorage.getItem("students")) || [];
-    let editIndex = null;
-
-    function saveAndShow() {
-      localStorage.setItem("students", JSON.stringify(students));
-      showStudents(searchInput.value.trim().toLowerCase());
+    function setStatus(msg) {
+      document.getElementById("status").textContent = msg;
     }
 
-    function showStudents(query = "") {
-      table.innerHTML = "";
-      totalBadge.textContent = `Total Students: ${students.length}`;
+    async function loadStudents() {
+      setStatus("Firebase से डेटा सिंक हो रहा है...");
+      try {
+        const res = await fetch(STUDENTS_ENDPOINT);
+        const data = await res.json();
+        allStudents = data
+          ? Object.entries(data).map(([id, item]) => ({ id, ...item }))
+          : [];
+        renderTable(allStudents);
+        setStatus(`कुल स्टूडेंट्स: ${allStudents.length} (क्लाउड से सिंक है)`);
+      } catch (err) {
+        setStatus("डेटा लोड करने में समस्या आई।");
+      }
+    }
 
-      students.forEach((s, index) => {
-        const match =
-          s.name.toLowerCase().includes(query) ||
-          s.roll.toLowerCase().includes(query);
+    function renderTable(list) {
+      const tbody = document.getElementById("studentTableBody");
+      tbody.innerHTML = "";
 
-        if (!match) return;
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">कोई स्टूडेंट रिकॉर्ड नहीं मिला</td></tr>`;
+        return;
+      }
 
-        const attendanceText = s.attendance !== undefined && s.attendance !== "" ? `${s.attendance}%` : "-";
-
+      list.forEach((s) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${s.roll}</td>
-          <td>${s.name}</td>
-          <td>${s.course}</td>
-          <td>${attendanceText}</td>
-          <td>
-            <button class="edit-btn" onclick="startEdit(${index})">Edit</button>
-            <button class="del-btn" onclick="removeStudent(${index})">Delete</button>
-          </td>
+          <td>${escapeHtml(s.enrollmentNo)}</td>
+          <td>${escapeHtml(s.studentName)}</td>
+          <td>${escapeHtml(s.fatherName)}</td>
+          <td>${escapeHtml(s.mobileNo)}</td>
+          <td>${escapeHtml(s.course)}</td>
+          <td><button class="btn-del" onclick="deleteStudent('${s.id}')">डिलीट</button></td>
         `;
-        table.appendChild(tr);
+        tbody.appendChild(tr);
       });
     }
 
-    window.startEdit = function (index) {
-      const s = students[index];
-      document.getElementById("name").value = s.name;
-      document.getElementById("roll").value = s.roll;
-      document.getElementById("course").value = s.course;
-      document.getElementById("attendance").value = s.attendance || "";
-      editIndex = index;
-      submitBtn.textContent = "Update Student";
-    };
-
-    window.removeStudent = function (index) {
-      students.splice(index, 1);
-      if (editIndex === index) {
-        editIndex = null;
-        submitBtn.textContent = "Add Student";
-        form.reset();
-      }
-      saveAndShow();
-    };
-
-    form.addEventListener("submit", function (e) {
+    document.getElementById("studentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("name").value.trim();
-      const roll = document.getElementById("roll").value.trim();
-      const course = document.getElementById("course").value.trim();
-      const attendance = document.getElementById("attendance").value.trim();
+      const newStudent = {
+        enrollmentNo: document.getElementById("enrollmentNo").value.trim(),
+        studentName: document.getElementById("studentName").value.trim(),
+        fatherName: document.getElementById("fatherName").value.trim(),
+        mobileNo: document.getElementById("mobileNo").value.trim(),
+        course: document.getElementById("course").value.trim(),
+        createdAt: new Date().toISOString()
+      };
 
-      if (editIndex !== null) {
-        students[editIndex] = { name, roll, course, attendance };
-        editIndex = null;
-        submitBtn.textContent = "Add Student";
-      } else {
-        students.push({ name, roll, course, attendance });
-      }
+      setStatus("डेटा सेव किया जा रहा है...");
+      await fetch(STUDENTS_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newStudent)
+      });
 
-      form.reset();
-      saveAndShow();
+      e.target.reset();
+      await loadStudents();
     });
 
-    searchInput.addEventListener("input", function () {
-      showStudents(searchInput.value.trim().toLowerCase());
+    async function deleteStudent(id) {
+      setStatus("रिकॉर्ड हटाया जा रहा है...");
+      await fetch(`${DB_URL}/students/${id}.json`, { method: "DELETE" });
+      await loadStudents();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = allStudents.filter((s) =>
+        [s.enrollmentNo, s.studentName, s.fatherName, s.mobileNo, s.course]
+          .some((val) => (val || "").toLowerCase().includes(q))
+      );
+      renderTable(filtered);
     });
 
-    showStudents();
+    function downloadCSV() {
+      const headers = ["Enrollment No", "Student Name", "Father Name", "Mobile No", "Course"];
+      const rows = allStudents.map((s) => [
+        s.enrollmentNo,
+        s.studentName,
+        s.fatherName,
+        s.mobileNo,
+        s.course
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map((row) => row.map((cell) => `"${String(cell || "").replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "students-data.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadStudents();
   </script>
 </body>
 </html>
