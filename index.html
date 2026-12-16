@@ -11,8 +11,8 @@
       --primary-hover: #1d4ed8;
       --success: #059669;
       --success-hover: #047857;
-      --share: #7c3aed;
-      --share-hover: #6d28d9;
+      --share: #0284c7;
+      --share-hover: #0369a1;
       --warning: #f59e0b;
       --warning-hover: #d97706;
       --danger: #dc2626;
@@ -29,7 +29,6 @@
     * {
       box-sizing: border-box;
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
-      text-transform: uppercase;
     }
 
     body {
@@ -38,10 +37,11 @@
       background: var(--bg-grad);
       color: var(--text-main);
       min-height: 100vh;
+      text-transform: uppercase;
     }
 
     .container {
-      max-width: 1380px;
+      max-width: 1480px;
       margin: 0 auto;
       background: var(--card-bg);
       padding: 26px;
@@ -63,10 +63,11 @@
 
     h1 {
       margin: 0;
-      font-size: 26px;
-      font-weight: 700;
+      font-size: 25px;
+      font-weight: 800;
       letter-spacing: 0.4px;
       color: #1e293b;
+      text-transform: uppercase;
     }
 
     #status {
@@ -77,6 +78,7 @@
       border: 1px solid #bfdbfe;
       padding: 8px 14px;
       border-radius: 999px;
+      text-transform: uppercase;
     }
 
     .photo-box {
@@ -104,14 +106,15 @@
     .photo-label {
       display: block;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
       color: #1e293b;
       margin-bottom: 6px;
+      text-transform: uppercase;
     }
 
     form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
@@ -125,6 +128,7 @@
       font-size: 13.5px;
       background: #ffffff;
       color: var(--text-main);
+      text-transform: uppercase;
       transition: all 0.2s ease;
     }
 
@@ -146,6 +150,7 @@
       cursor: pointer;
       font-weight: 700;
       box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+      text-transform: uppercase;
     }
 
     button:hover {
@@ -176,16 +181,16 @@
 
     .search-box {
       flex: 1;
-      min-width: 250px;
+      min-width: 260px;
       background: #f8fafc;
     }
 
-    .btn-share {
+    .btn-share-all {
       background: var(--share);
-      box-shadow: 0 4px 10px rgba(124, 58, 237, 0.2);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.22);
     }
 
-    .btn-share:hover {
+    .btn-share-all:hover {
       background: var(--share-hover);
     }
 
@@ -198,10 +203,24 @@
       background: var(--success-hover);
     }
 
+    .btn-share-row {
+      background: var(--share);
+      color: #ffffff;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      margin-right: 6px;
+      box-shadow: none;
+    }
+
+    .btn-share-row:hover {
+      background: var(--share-hover);
+    }
+
     .btn-edit {
       background: var(--warning);
       color: #0f172a;
-      padding: 7px 12px;
+      padding: 6px 10px;
       font-size: 12px;
       border-radius: 8px;
       margin-right: 6px;
@@ -216,7 +235,7 @@
     .btn-del {
       background: var(--danger);
       color: #ffffff;
-      padding: 7px 12px;
+      padding: 6px 10px;
       font-size: 12px;
       border-radius: 8px;
       box-shadow: none;
@@ -242,17 +261,18 @@
     th,
     td {
       border-bottom: 1px solid #e2e8f0;
-      padding: 12px 14px;
+      padding: 11px 13px;
       text-align: left;
-      font-size: 13.5px;
+      font-size: 13px;
       white-space: nowrap;
       vertical-align: middle;
+      text-transform: uppercase;
     }
 
     th {
       background: #f1f5f9;
       color: #1e293b;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 12.5px;
       letter-spacing: 0.4px;
     }
@@ -274,6 +294,17 @@
       display: block;
     }
 
+    .sub-badge {
+      display: inline-block;
+      background: #eef2ff;
+      color: #1d4ed8;
+      border: 1px solid #c7d2fe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
     .att-badge {
       display: inline-block;
       background: #ecfdf5;
@@ -291,7 +322,7 @@
         border-radius: 12px;
       }
       h1 {
-        font-size: 21px;
+        font-size: 20px;
       }
     }
   </style>
@@ -353,13 +384,16 @@
         <option value="OTHER">OTHER</option>
       </select>
 
+      <input type="text" id="subjectName" placeholder="SUBJECT (E.G. DBMS, OS, DSA) *" required />
+
       <input
         type="text"
         id="attendance"
-        placeholder="ATTENDANCE % (E.G., 75 OR 85) *"
+        placeholder="ATTENDANCE % (E.G. 75 OR 85) *"
         required
         onblur="applyPercentInput(this)"
       />
+
       <input type="tel" id="mobileNo" placeholder="MOBILE NUMBER *" required />
 
       <button type="submit" id="submitBtn">SAVE STUDENT</button>
@@ -379,9 +413,9 @@
         type="text"
         id="searchInput"
         class="search-box"
-        placeholder="SEARCH BY NAME, FATHER NAME, ENROLLMENT, CLASS, BRANCH, COURSE, ATTENDANCE, OR MOBILE..."
+        placeholder="SEARCH BY NAME, FATHER NAME, ENROLLMENT, CLASS, BRANCH, COURSE, SUBJECT, ATTENDANCE, OR MOBILE..."
       />
-      <button type="button" class="btn-share" onclick="shareStudentData()">SHARE DATA</button>
+      <button type="button" class="btn-share-all" onclick="shareAllStudents()">SHARE ALL</button>
       <button type="button" class="btn-refresh" onclick="loadStudents()">REFRESH</button>
     </div>
 
@@ -396,6 +430,7 @@
             <th>CLASS</th>
             <th>BRANCH</th>
             <th>COURSE</th>
+            <th>SUBJECT</th>
             <th>ATTENDANCE</th>
             <th>MOBILE NUMBER</th>
             <th>ACTION</th>
@@ -440,12 +475,12 @@
     }
 
     function normalizeClass(val) {
-      const raw = toUpper(val);
+      const raw = toUpper(val).toLowerCase();
       if (raw.startsWith("1")) return "1ST YEAR";
       if (raw.startsWith("2")) return "2ND YEAR";
       if (raw.startsWith("3")) return "3RD YEAR";
       if (raw.startsWith("4")) return "4TH YEAR";
-      return raw;
+      return toUpper(val);
     }
 
     function compressPhoto(file) {
@@ -511,6 +546,7 @@
               className: normalizeClass(item.className),
               branch: toUpper(item.branch),
               course: toUpper(item.course),
+              subject: toUpper(item.subject || "GENERAL"),
               attendance: formatAttendance(item.attendance),
               mobileNo: toUpper(item.mobileNo)
             }))
@@ -523,7 +559,7 @@
     }
 
     function applySearchAndRender() {
-      const q = toUpper(document.getElementById("searchInput").value);
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
       if (!q) {
         renderTable(allStudents);
         return;
@@ -536,9 +572,10 @@
           s.className,
           s.branch,
           s.course,
+          s.subject,
           s.attendance,
           s.mobileNo
-        ].some((val) => toUpper(val).includes(q))
+        ].some((val) => (val || "").toLowerCase().includes(q))
       );
       renderTable(filtered);
     }
@@ -548,13 +585,14 @@
       tbody.innerHTML = "";
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding: 20px;">NO STUDENT RECORDS FOUND</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding: 20px;">NO STUDENT RECORDS FOUND</td></tr>`;
         return;
       }
 
       list.forEach((s) => {
         const photoSrc = s.photo && s.photo.startsWith("data:image/") ? s.photo : DEFAULT_PHOTO;
         const attText = formatAttendance(s.attendance);
+        const subText = toUpper(s.subject || "GENERAL");
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><img class="student-thumb" src="${photoSrc}" alt="PHOTO" /></td>
@@ -564,15 +602,68 @@
           <td>${escapeHtml(normalizeClass(s.className))}</td>
           <td>${escapeHtml(toUpper(s.branch))}</td>
           <td>${escapeHtml(toUpper(s.course))}</td>
+          <td><span class="sub-badge">${escapeHtml(subText)}</span></td>
           <td><span class="att-badge">${escapeHtml(attText)}</span></td>
           <td>${escapeHtml(toUpper(s.mobileNo))}</td>
           <td>
+            <button class="btn-share-row" onclick="shareStudent('${s.id}')">SHARE</button>
             <button class="btn-edit" onclick="startEdit('${s.id}')">EDIT</button>
             <button class="btn-del" onclick="deleteStudent('${s.id}')">DELETE</button>
           </td>
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    function formatStudentShareText(s) {
+      return [
+        "STUDENT RECORD",
+        `NAME: ${toUpper(s.studentName)}`,
+        `FATHER NAME: ${toUpper(s.fatherName)}`,
+        `ENROLLMENT NO: ${toUpper(s.enrollmentNo)}`,
+        `CLASS: ${normalizeClass(s.className)}`,
+        `BRANCH: ${toUpper(s.branch)}`,
+        `COURSE: ${toUpper(s.course)}`,
+        `SUBJECT: ${toUpper(s.subject || "GENERAL")}`,
+        `ATTENDANCE: ${formatAttendance(s.attendance)}`,
+        `MOBILE NO: ${toUpper(s.mobileNo)}`
+      ].join("\n");
+    }
+
+    async function shareText(text, title = "STUDENT RECORD") {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text });
+          setStatus("SHARED SUCCESSFULLY.");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        alert("RECORD COPIED TO CLIPBOARD IN CAPITAL LETTERS. YOU CAN PASTE AND SHARE IT ANYWHERE.");
+        setStatus("COPIED TO CLIPBOARD.");
+      } else {
+        prompt("COPY THIS RECORD:", text);
+      }
+    }
+
+    function shareStudent(id) {
+      const student = allStudents.find((s) => s.id === id);
+      if (!student) return;
+      shareText(formatStudentShareText(student), `STUDENT: ${toUpper(student.studentName)}`);
+    }
+
+    function shareAllStudents() {
+      if (allStudents.length === 0) {
+        alert("NO STUDENT RECORDS TO SHARE.");
+        return;
+      }
+      const combined = allStudents
+        .map((s, idx) => `#${idx + 1}\n${formatStudentShareText(s)}`)
+        .join("\n\n------------------------\n\n");
+      shareText(combined, "ALL STUDENT RECORDS");
     }
 
     function startEdit(id) {
@@ -588,69 +679,3 @@
       document.getElementById("fatherName").value = toUpper(student.fatherName);
       document.getElementById("enrollmentNo").value = toUpper(student.enrollmentNo);
       document.getElementById("className").value = normalizeClass(student.className) || "1ST YEAR";
-      document.getElementById("branch").value = toUpper(student.branch) || "COMPUTER SCIENCE ENGINEERING";
-      document.getElementById("course").value = toUpper(student.course) || "B.TECH";
-      document.getElementById("attendance").value = formatAttendance(student.attendance);
-      document.getElementById("mobileNo").value = toUpper(student.mobileNo);
-
-      document.getElementById("submitBtn").textContent = "SAVE CHANGES";
-      document.getElementById("cancelEditBtn").style.display = "inline-block";
-      setStatus(`EDITING: ${toUpper(student.studentName || student.enrollmentNo)}`);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function cancelEdit() {
-      editingId = null;
-      currentPhotoData = "";
-      document.getElementById("studentForm").reset();
-      document.getElementById("studentPhoto").value = "";
-      document.getElementById("photoPreview").src = DEFAULT_PHOTO;
-      document.getElementById("className").selectedIndex = 0;
-      document.getElementById("branch").selectedIndex = 0;
-      document.getElementById("course").selectedIndex = 0;
-      document.getElementById("submitBtn").textContent = "SAVE STUDENT";
-      document.getElementById("cancelEditBtn").style.display = "none";
-      setStatus(`TOTAL STUDENTS: ${allStudents.length} (SAVED IN CLOUD — LAPTOP & PHONE SYNCED)`);
-    }
-
-    document.getElementById("studentForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const studentPayload = {
-        photo: currentPhotoData || DEFAULT_PHOTO,
-        studentName: toUpper(document.getElementById("studentName").value),
-        fatherName: toUpper(document.getElementById("fatherName").value),
-        enrollmentNo: toUpper(document.getElementById("enrollmentNo").value),
-        className: normalizeClass(document.getElementById("className").value),
-        branch: toUpper(document.getElementById("branch").value),
-        course: toUpper(document.getElementById("course").value),
-        attendance: formatAttendance(document.getElementById("attendance").value),
-        mobileNo: toUpper(document.getElementById("mobileNo").value),
-        updatedAt: new Date().toISOString()
-      };
-
-      if (editingId) {
-        setStatus("UPDATING RECORD IN CLOUD...");
-        await fetch(`${DB_URL}/students/${editingId}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(studentPayload)
-        });
-        cancelEdit();
-      } else {
-        studentPayload.createdAt = new Date().toISOString();
-        setStatus("SAVING RECORD TO CLOUD...");
-        await fetch(STUDENTS_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(studentPayload)
-        });
-        cancelEdit();
-      }
-
-      await loadStudents();
-    });
-
-    async function deleteStudent(id) {
-      setStatus("DELETING RECORD FROM CLOUD...");
-      await fetch(`${DB_
