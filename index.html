@@ -6,44 +6,298 @@
   <meta name="google-site-verification" content="4950YdX1f7jZfbeaUDHe4t_yOxy2NDtvNH_pLCD5mJI" />
   <title>Student Management System</title>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; padding: 20px; background: #f4f6f9; color: #222; }
-    .container { max-width: 1420px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-    h1 { margin-top: 0; font-size: 24px; }
-    .photo-box { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 12px; border: 1px dashed #9aa0a6; border-radius: 8px; background: #fafbfd; flex-wrap: wrap; }
-    .photo-preview { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid #ccc; background: #eef3fc; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    input, select, button { padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; background: #fff; }
-    button { background: #1a73e8; color: #fff; border: none; cursor: pointer; font-weight: bold; }
-    button:hover { background: #1558b0; }
-    .btn-secondary { background: #5f6368; }
-    .btn-secondary:hover { background: #474a4d; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
-    .btn-green { background: #1e8e3e; }
-    .btn-green:hover { background: #166c2e; }
-    .btn-purple { background: #673ab7; }
-    .btn-purple:hover { background: #522b96; }
-    .btn-edit { background: #f9ab00; color: #111; padding: 6px 10px; font-size: 12px; margin-right: 6px; }
-    .btn-edit:hover { background: #e09600; }
-    .btn-del { background: #d93025; padding: 6px 10px; font-size: 12px; }
-    .btn-del:hover { background: #b3261e; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; white-space: nowrap; vertical-align: middle; }
-    th { background: #eef3fc; }
-    .student-thumb { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; border: 1px solid #ccc; }
-    #status { margin-bottom: 12px; font-size: 14px; color: #1a73e8; font-weight: bold; }
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --success-hover: #047857;
+      --warning: #f59e0b;
+      --warning-hover: #d97706;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --secondary: #64748b;
+      --secondary-hover: #475569;
+      --bg-grad: linear-gradient(135deg, #eef2ff 0%, #f8fafc 55%, #e0f2fe 100%);
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 14px;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 26px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(203, 213, 225, 0.7);
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #1e293b;
+    }
+
+    #status {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--primary);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+
+    .photo-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border: 2px dashed #93c5fd;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #f8faff 0%, #f0f9ff 100%);
+      flex-wrap: wrap;
+    }
+
+    .photo-preview {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid #dbeafe;
+      background: #e2e8f0;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
+    }
+
+    .photo-label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    input,
+    select,
+    button {
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--text-main);
+      transition: all 0.2s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    button {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      box-shadow: 0 4px 10px rgba(100, 116, 139, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: var(--secondary-hover);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      background: #f8fafc;
+    }
+
+    .btn-refresh {
+      background: var(--success);
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.2);
+    }
+
+    .btn-refresh:hover {
+      background: var(--success-hover);
+    }
+
+    .btn-edit {
+      background: var(--warning);
+      color: #0f172a;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      border-radius: 8px;
+      margin-right: 6px;
+      box-shadow: none;
+    }
+
+    .btn-edit:hover {
+      background: var(--warning-hover);
+      color: #ffffff;
+    }
+
+    .btn-del {
+      background: var(--danger);
+      color: #ffffff;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+
+    .btn-del:hover {
+      background: var(--danger-hover);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 14px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .student-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #cbd5e1;
+      display: block;
+    }
+
+    .att-badge {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 16px;
+        border-radius: 12px;
+      }
+      h1 {
+        font-size: 21px;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Student Management System</h1>
-    <div id="status">Loading cloud data...</div>
+    <div class="header-bar">
+      <h1>Student Management System</h1>
+      <div id="status">Loading cloud data...</div>
+    </div>
 
     <div class="photo-box">
-      <img id="photoPreview" class="photo-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23eef3fc'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%235f6368' font-size='12' font-family='Arial'%3EPhoto%3C/text%3E%3C/svg%3E" alt="Student Photo Preview" />
+      <img
+        id="photoPreview"
+        class="photo-preview"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect width='72' height='72' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23475569' font-size='12' font-family='Arial'%3EPhoto%3C/text%3E%3C/svg%3E"
+        alt="Student Photo Preview"
+      />
       <div>
-        <label for="studentPhoto" style="display:block; font-weight:bold; margin-bottom:6px;">Student Photo *</label>
+        <label for="studentPhoto" class="photo-label">Student Photo *</label>
         <input type="file" id="studentPhoto" accept="image/*" />
       </div>
     </div>
@@ -52,7 +306,14 @@
       <input type="text" id="studentName" placeholder="Student Name *" required />
       <input type="text" id="fatherName" placeholder="Father Name *" required />
       <input type="text" id="enrollmentNo" placeholder="Enrollment Number *" required />
-      <input type="text" id="className" placeholder="Class (e.g., Sec A, FY) *" required />
+
+      <select id="className" required>
+        <option value="" disabled selected>Select Class *</option>
+        <option value="1st Year">1st Year</option>
+        <option value="2nd Year">2nd Year</option>
+        <option value="3rd Year">3rd Year</option>
+        <option value="4th Year">4th Year</option>
+      </select>
 
       <select id="branch" required>
         <option value="" disabled selected>Select Branch *</option>
@@ -78,26 +339,35 @@
         <option value="Other">Other</option>
       </select>
 
-      <select id="year" required>
-        <option value="" disabled selected>Select Year *</option>
-        <option value="1st Year">1st Year</option>
-        <option value="2nd Year">2nd Year</option>
-        <option value="3rd Year">3rd Year</option>
-        <option value="4th Year">4th Year</option>
-      </select>
-
-      <input type="text" id="attendance" placeholder="Attendance % (e.g., 75 or 85%) *" required />
+      <input
+        type="text"
+        id="attendance"
+        placeholder="Attendance % (e.g., 75 or 85) *"
+        required
+        onblur="applyPercentInput(this)"
+      />
       <input type="tel" id="mobileNo" placeholder="Mobile Number *" required />
+
       <button type="submit" id="submitBtn">Save Student</button>
-      <button type="button" id="cancelEditBtn" class="btn-secondary" style="display:none;" onclick="cancelEdit()">Cancel Edit</button>
+      <button
+        type="button"
+        id="cancelEditBtn"
+        class="btn-secondary"
+        style="display:none;"
+        onclick="cancelEdit()"
+      >
+        Cancel Edit
+      </button>
     </form>
 
-    <div class="actions">
-      <input type="text" id="searchInput" placeholder="Search by name, father name, enrollment, class, branch, course, year, attendance, or mobile..." style="flex: 1; min-width: 260px;" />
-      <button type="button" class="btn-green" onclick="downloadExcelCSV()">Download CSV (Excel)</button>
-      <button type="button" class="btn-purple" onclick="document.getElementById('csvFileInput').click()">Import Excel (CSV)</button>
-      <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" onchange="importExcelCSV(event)" />
-      <button type="button" onclick="loadStudents()">Refresh</button>
+    <div class="toolbar">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-box"
+        placeholder="Search by name, father name, enrollment, class, branch, course, attendance, or mobile..."
+      />
+      <button type="button" class="btn-refresh" onclick="loadStudents()">Refresh</button>
     </div>
 
     <div class="table-wrap">
@@ -111,7 +381,6 @@
             <th>Class</th>
             <th>Branch</th>
             <th>Course</th>
-            <th>Year</th>
             <th>Attendance</th>
             <th>Mobile Number</th>
             <th>Action</th>
@@ -125,7 +394,7 @@
   <script>
     const DB_URL = "https://student-management-syste-2016c-default-rtdb.firebaseio.com";
     const STUDENTS_ENDPOINT = `${DB_URL}/students.json`;
-    const DEFAULT_PHOTO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23eef3fc'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%235f6368' font-size='12' font-family='Arial'%3ENo Photo%3C/text%3E%3C/svg%3E";
+    const DEFAULT_PHOTO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect width='72' height='72' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23475569' font-size='12' font-family='Arial'%3ENo Photo%3C/text%3E%3C/svg%3E";
 
     let allStudents = [];
     let editingId = null;
@@ -138,12 +407,26 @@
     function formatAttendance(val) {
       const cleaned = String(val || "").trim();
       if (!cleaned) return "";
-      if (cleaned.endsWith("%")) return cleaned;
-      const num = Number(cleaned.replace("%", "").trim());
-      if (!Number.isNaN(num)) {
-        return `${num}%`;
+      const numMatch = cleaned.match(/\d+(\.\d+)?/);
+      if (numMatch) {
+        return `${numMatch[0]}%`;
       }
-      return cleaned;
+      return cleaned.endsWith("%") ? cleaned : `${cleaned}%`;
+    }
+
+    function applyPercentInput(inputEl) {
+      if (inputEl.value.trim() !== "") {
+        inputEl.value = formatAttendance(inputEl.value);
+      }
+    }
+
+    function normalizeClass(val) {
+      const raw = String(val || "").trim().toLowerCase();
+      if (raw.startsWith("1")) return "1st Year";
+      if (raw.startsWith("2")) return "2nd Year";
+      if (raw.startsWith("3")) return "3rd Year";
+      if (raw.startsWith("4")) return "4th Year";
+      return String(val || "").trim();
     }
 
     function compressPhoto(file) {
@@ -195,15 +478,20 @@
     });
 
     async function loadStudents() {
-      setStatus("Syncing from Google Firebase Cloud...");
+      setStatus("Syncing with Google Cloud...");
       try {
-        const res = await fetch(STUDENTS_ENDPOINT);
+        const res = await fetch(`${STUDENTS_ENDPOINT}?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
         allStudents = data
-          ? Object.entries(data).map(([id, item]) => ({ id, ...item }))
+          ? Object.entries(data).map(([id, item]) => ({
+              id,
+              ...item,
+              className: normalizeClass(item.className),
+              attendance: formatAttendance(item.attendance)
+            }))
           : [];
         applySearchAndRender();
-        setStatus(`Total students: ${allStudents.length} (Stored in Cloud — visible on Laptop & Phone)`);
+        setStatus(`Total students: ${allStudents.length} (Saved in Cloud — Laptop & Phone synced)`);
       } catch (err) {
         setStatus("Failed to load cloud data.");
       }
@@ -223,8 +511,7 @@
           s.className,
           s.branch,
           s.course,
-          s.year,
-          formatAttendance(s.attendance),
+          s.attendance,
           s.mobileNo
         ].some((val) => (val || "").toLowerCase().includes(q))
       );
@@ -236,23 +523,23 @@
       tbody.innerHTML = "";
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;">No student records found</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding: 20px;">No student records found</td></tr>`;
         return;
       }
 
       list.forEach((s) => {
         const photoSrc = s.photo && s.photo.startsWith("data:image/") ? s.photo : DEFAULT_PHOTO;
+        const attText = formatAttendance(s.attendance);
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><img class="student-thumb" src="${photoSrc}" alt="Photo" /></td>
-          <td>${escapeHtml(s.studentName)}</td>
+          <td><strong>${escapeHtml(s.studentName)}</strong></td>
           <td>${escapeHtml(s.fatherName)}</td>
           <td>${escapeHtml(s.enrollmentNo)}</td>
           <td>${escapeHtml(s.className)}</td>
           <td>${escapeHtml(s.branch)}</td>
           <td>${escapeHtml(s.course)}</td>
-          <td>${escapeHtml(s.year || "1st Year")}</td>
-          <td>${escapeHtml(formatAttendance(s.attendance))}</td>
+          <td><span class="att-badge">${escapeHtml(attText)}</span></td>
           <td>${escapeHtml(s.mobileNo)}</td>
           <td>
             <button class="btn-edit" onclick="startEdit('${s.id}')">Edit</button>
@@ -275,10 +562,9 @@
       document.getElementById("studentName").value = student.studentName || "";
       document.getElementById("fatherName").value = student.fatherName || "";
       document.getElementById("enrollmentNo").value = student.enrollmentNo || "";
-      document.getElementById("className").value = student.className || "";
+      document.getElementById("className").value = normalizeClass(student.className) || "1st Year";
       document.getElementById("branch").value = student.branch || "Computer Science Engineering";
       document.getElementById("course").value = student.course || "B.Tech";
-      document.getElementById("year").value = student.year || "1st Year";
       document.getElementById("attendance").value = formatAttendance(student.attendance) || "";
       document.getElementById("mobileNo").value = student.mobileNo || "";
 
@@ -294,31 +580,25 @@
       document.getElementById("studentForm").reset();
       document.getElementById("studentPhoto").value = "";
       document.getElementById("photoPreview").src = DEFAULT_PHOTO;
+      document.getElementById("className").selectedIndex = 0;
       document.getElementById("branch").selectedIndex = 0;
       document.getElementById("course").selectedIndex = 0;
-      document.getElementById("year").selectedIndex = 0;
       document.getElementById("submitBtn").textContent = "Save Student";
       document.getElementById("cancelEditBtn").style.display = "none";
-      setStatus(`Total students: ${allStudents.length} (Stored in Cloud — visible on Laptop & Phone)`);
+      setStatus(`Total students: ${allStudents.length} (Saved in Cloud — Laptop & Phone synced)`);
     }
 
     document.getElementById("studentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-
-      if (!editingId && !currentPhotoData) {
-        alert("Please select a student photo first.");
-        return;
-      }
 
       const studentPayload = {
         photo: currentPhotoData || DEFAULT_PHOTO,
         studentName: document.getElementById("studentName").value.trim(),
         fatherName: document.getElementById("fatherName").value.trim(),
         enrollmentNo: document.getElementById("enrollmentNo").value.trim(),
-        className: document.getElementById("className").value.trim(),
+        className: document.getElementById("className").value,
         branch: document.getElementById("branch").value,
         course: document.getElementById("course").value,
-        year: document.getElementById("year").value,
         attendance: formatAttendance(document.getElementById("attendance").value),
         mobileNo: document.getElementById("mobileNo").value.trim(),
         updatedAt: new Date().toISOString()
@@ -357,121 +637,15 @@
 
     document.getElementById("searchInput").addEventListener("input", applySearchAndRender);
 
-    function downloadExcelCSV() {
-      const headers = [
-        "Student Name",
-        "Father Name",
-        "Enrollment Number",
-        "Class",
-        "Branch",
-        "Course",
-        "Year",
-        "Attendance",
-        "Mobile Number"
-      ];
-      const rows = allStudents.map((s) => [
-        s.studentName,
-        s.fatherName,
-        s.enrollmentNo,
-        s.className,
-        s.branch,
-        s.course,
-        s.year || "1st Year",
-        formatAttendance(s.attendance),
-        s.mobileNo
-      ]);
-
-      const csvContent = [headers, ...rows]
-        .map((row) => row.map((cell) => `"${String(cell || "").replace(/"/g, '""')}"`).join(","))
-        .join("\n");
-
-      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "students-records.csv";
-      a.click();
-      URL.revokeObjectURL(url);
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function parseCSVLine(line, delimiter) {
-      const result = [];
-      let current = "";
-      let inQuotes = false;
-
-      for (let i = 0; i < line.length; i++) {
-        const char = line[i];
-        const nextChar = line[i + 1];
-
-        if (char === '"') {
-          if (inQuotes && nextChar === '"') {
-            current += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (char === delimiter && !inQuotes) {
-          result.push(current.trim());
-          current = "";
-        } else {
-          current += char;
-        }
-      }
-      result.push(current.trim());
-      return result;
-    }
-
-    async function importExcelCSV(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      setStatus("Importing Excel CSV data to Cloud...");
-      const text = (await file.text()).replace(/^\uFEFF/, "");
-      const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
-
-      if (lines.length < 2) {
-        alert("CSV file is empty or has no student rows.");
-        event.target.value = "";
-        await loadStudents();
-        return;
-      }
-
-      const delimiter = lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
-      const headers = parseCSVLine(lines[0], delimiter).map((h) => h.toLowerCase());
-
-      const getCol = (row, names, fallbackIdx) => {
-        for (const name of names) {
-          const idx = headers.indexOf(name);
-          if (idx !== -1 && row[idx] !== undefined) return row[idx];
-        }
-        return row[fallbackIdx] !== undefined ? row[fallbackIdx] : "";
-      };
-
-      for (let i = 1; i < lines.length; i++) {
-        const row = parseCSVLine(lines[i], delimiter);
-        const enrollmentNo = getCol(row, ["enrollment number", "enrollment no"], 2);
-        const studentName = getCol(row, ["student name"], 0);
-        if (!enrollmentNo && !studentName) continue;
-
-        const existing = allStudents.find(
-          (s) =>
-            (enrollmentNo && String(s.enrollmentNo || "").trim().toLowerCase() === enrollmentNo.toLowerCase()) ||
-            (!enrollmentNo && studentName && String(s.studentName || "").trim().toLowerCase() === studentName.toLowerCase())
-        );
-
-        const payload = {
-          studentName: studentName || (existing ? existing.studentName : ""),
-          fatherName: getCol(row, ["father name"], 1) || (existing ? existing.fatherName : ""),
-          enrollmentNo: enrollmentNo || (existing ? existing.enrollmentNo : ""),
-          className: getCol(row, ["class"], 3) || (existing ? existing.className : ""),
-          branch: getCol(row, ["branch"], 4) || (existing ? existing.branch : "Computer Science Engineering"),
-          course: getCol(row, ["course"], 5) || (existing ? existing.course : "B.Tech"),
-          year: getCol(row, ["year"], 6) || (existing ? existing.year : "1st Year"),
-          attendance: formatAttendance(getCol(row, ["attendance"], 7) || (existing ? existing.attendance : "")),
-          mobileNo: getCol(row, ["mobile number", "mobile no"], 8) || (existing ? existing.mobileNo : ""),
-          photo: existing && existing.photo ? existing.photo : DEFAULT_PHOTO,
-          updatedAt: new Date().toISOString()
-        };
-
-        if (existing) {
-          await fetch(`${DB_U
+    loadStudents();
+  </script>
+</body>
+</html>
