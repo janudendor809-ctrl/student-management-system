@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 24px;
+      color: #1e293b;
+    }
+    .box {
+      max-width: 860px;
+      margin: auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      color: #0f172a;
+    }
+    .stat-badge {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    input {
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+      flex: 1;
+      min-width: 140px;
+    }
+    button {
+      padding: 10px 16px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .edit-btn {
+      background: #0d9488;
+      padding: 6px 12px;
+      font-size: 13px;
+      margin-right: 6px;
+    }
+    .edit-btn:hover {
+      background: #0f766e;
+    }
+    .del-btn {
+      background: #dc2626;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .del-btn:hover {
+      background: #b91c1c;
+    }
+    #searchInput {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    th {
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="header-row">
+      <h1>Student Management System</h1>
+      <span class="stat-badge" id="totalBadge">Total Students: 0</span>
+    </div>
+
+    <form id="studentForm">
+      <input type="text" id="name" placeholder="Student Name" required />
+      <input type="text" id="roll" placeholder="Roll Number" required />
+      <input type="text" id="course" placeholder="Class / Course" required />
+      <input type="number" id="attendance" placeholder="Attendance (%)" min="0" max="100" required />
+      <button type="submit" id="submitBtn">Add Student</button>
+    </form>
+
+    <input type="text" id="searchInput" placeholder="Search by name or roll no..." />
+
+    <table>
+      <thead>
+        <tr>
+          <th>Roll No</th>
+          <th>Student Name</th>
+          <th>Class / Course</th>
+          <th>Attendance</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="studentTable"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const form = document.getElementById("studentForm");
+    const table = document.getElementById("studentTable");
+    const searchInput = document.getElementById("searchInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const totalBadge = document.getElementById("totalBadge");
+
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+    let editIndex = null;
+
+    function saveAndShow() {
+      localStorage.setItem("students", JSON.stringify(students));
+      showStudents(searchInput.value.trim().toLowerCase());
+    }
+
+    function showStudents(query = "") {
+      table.innerHTML = "";
+      totalBadge.textContent = `Total Students: ${students.length}`;
+
+      students.forEach((s, index) => {
+        const match =
+          s.name.toLowerCase().includes(query) ||
+          s.roll.toLowerCase().includes(query);
+
+        if (!match) return;
+
+        const attendanceText = s.attendance !== undefined && s.attendance !== "" ? `${s.attendance}%` : "-";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${s.roll}</td>
+          <td>${s.name}</td>
+          <td>${s.course}</td>
+          <td>${attendanceText}</td>
+          <td>
+            <button class="edit-btn" onclick="startEdit(${index})">Edit</button>
+            <button class="del-btn" onclick="removeStudent(${index})">Delete</button>
+          </td>
+        `;
+        table.appendChild(tr);
+      });
+    }
+
+    window.startEdit = function (index) {
+      const s = students[index];
+      document.getElementById("name").value = s.name;
+      document.getElementById("roll").value = s.roll;
+      document.getElementById("course").value = s.course;
+      document.getElementById("attendance").value = s.attendance || "";
+      editIndex = index;
+      submitBtn.textContent = "Update Student";
+    };
+
+    window.removeStudent = function (index) {
+      students.splice(index, 1);
+      if (editIndex === index) {
+        editIndex = null;
+        submitBtn.textContent = "Add Student";
+        form.reset();
+      }
+      saveAndShow();
+    };
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const roll = document.getElementById("roll").value.trim();
+      const course = document.getElementById("course").value.trim();
+      const attendance = document.getElementById("attendance").value.trim();
+
+      if (editIndex !== null) {
+        students[editIndex] = { name, roll, course, attendance };
+        editIndex = null;
+        submitBtn.textContent = "Add Student";
+      } else {
+        students.push({ name, roll, course, attendance });
+      }
+
+      form.reset();
+      saveAndShow();
+    });
+
+    searchInput.addEventListener("input", function () {
+      showStudents(searchInput.value.trim().toLowerCase());
+    });
+
+    showStudents();
+  </script>
+</body>
+</html>
