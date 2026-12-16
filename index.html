@@ -8,9 +8,9 @@
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; padding: 20px; background: #f4f6f9; color: #222; }
-    .container { max-width: 1050px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .container { max-width: 1150px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
     h1 { margin-top: 0; font-size: 24px; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
     input, button { padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
     button { background: #1a73e8; color: #fff; border: none; cursor: pointer; font-weight: bold; }
     button:hover { background: #1558b0; }
@@ -36,11 +36,13 @@
       <input type="text" id="fatherName" placeholder="Father Name *" required />
       <input type="tel" id="mobileNo" placeholder="Mobile Number *" required />
       <input type="text" id="course" placeholder="Course (e.g., BCA, B.Sc.) *" required />
+      <input type="text" id="className" placeholder="Class (e.g., Section A, FY) *" required />
+      <input type="text" id="year" placeholder="Year (e.g., 1st Year, 2026) *" required />
       <button type="submit">Add Student</button>
     </form>
 
     <div class="actions">
-      <input type="text" id="searchInput" placeholder="Search by name, enrollment, or course..." style="flex: 1; min-width: 220px;" />
+      <input type="text" id="searchInput" placeholder="Search by name, enrollment, course, class, or year..." style="flex: 1; min-width: 240px;" />
       <button type="button" class="btn-green" onclick="downloadCSV()">Download CSV File</button>
       <button type="button" onclick="loadStudents()">Refresh</button>
     </div>
@@ -54,6 +56,8 @@
             <th>Father Name</th>
             <th>Mobile Number</th>
             <th>Course</th>
+            <th>Class</th>
+            <th>Year</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -91,7 +95,7 @@
       tbody.innerHTML = "";
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No student records found</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;">No student records found</td></tr>`;
         return;
       }
 
@@ -103,6 +107,8 @@
           <td>${escapeHtml(s.fatherName)}</td>
           <td>${escapeHtml(s.mobileNo)}</td>
           <td>${escapeHtml(s.course)}</td>
+          <td>${escapeHtml(s.className)}</td>
+          <td>${escapeHtml(s.year)}</td>
           <td><button class="btn-del" onclick="deleteStudent('${s.id}')">Delete</button></td>
         `;
         tbody.appendChild(tr);
@@ -117,6 +123,8 @@
         fatherName: document.getElementById("fatherName").value.trim(),
         mobileNo: document.getElementById("mobileNo").value.trim(),
         course: document.getElementById("course").value.trim(),
+        className: document.getElementById("className").value.trim(),
+        year: document.getElementById("year").value.trim(),
         createdAt: new Date().toISOString()
       };
 
@@ -140,20 +148,22 @@
     document.getElementById("searchInput").addEventListener("input", (e) => {
       const q = e.target.value.toLowerCase().trim();
       const filtered = allStudents.filter((s) =>
-        [s.enrollmentNo, s.studentName, s.fatherName, s.mobileNo, s.course]
+        [s.enrollmentNo, s.studentName, s.fatherName, s.mobileNo, s.course, s.className, s.year]
           .some((val) => (val || "").toLowerCase().includes(q))
       );
       renderTable(filtered);
     });
 
     function downloadCSV() {
-      const headers = ["Enrollment No", "Student Name", "Father Name", "Mobile No", "Course"];
+      const headers = ["Enrollment No", "Student Name", "Father Name", "Mobile No", "Course", "Class", "Year"];
       const rows = allStudents.map((s) => [
         s.enrollmentNo,
         s.studentName,
         s.fatherName,
         s.mobileNo,
-        s.course
+        s.course,
+        s.className,
+        s.year
       ]);
 
       const csvContent = [headers, ...rows]
