@@ -8,19 +8,22 @@
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; padding: 20px; background: #f4f6f9; color: #222; }
-    .container { max-width: 1150px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
     h1 { margin-top: 0; font-size: 24px; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    input, button { padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    input, select, button { padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; background: #fff; }
     button { background: #1a73e8; color: #fff; border: none; cursor: pointer; font-weight: bold; }
     button:hover { background: #1558b0; }
+    .btn-secondary { background: #5f6368; }
+    .btn-secondary:hover { background: #474a4d; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
     .btn-green { background: #1e8e3e; }
     .btn-green:hover { background: #166c2e; }
+    .btn-edit { background: #f9ab00; color: #111; padding: 6px 10px; font-size: 12px; margin-right: 6px; }
     .btn-del { background: #d93025; padding: 6px 10px; font-size: 12px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; white-space: nowrap; }
     th { background: #eef3fc; }
     #status { margin-bottom: 12px; font-size: 14px; color: #1a73e8; font-weight: bold; }
   </style>
@@ -35,159 +38,15 @@
       <input type="text" id="studentName" placeholder="Student Name *" required />
       <input type="text" id="fatherName" placeholder="Father Name *" required />
       <input type="tel" id="mobileNo" placeholder="Mobile Number *" required />
-      <input type="text" id="course" placeholder="Course (e.g., BCA, B.Sc.) *" required />
+      <select id="branch" required>
+        <option value="" disabled selected>Select Branch *</option>
+        <option value="Computer Science Engineering">Computer Science Engineering</option>
+        <option value="Information Technology">Information Technology</option>
+        <option value="Electronics & Communication">Electronics & Communication</option>
+        <option value="Mechanical Engineering">Mechanical Engineering</option>
+        <option value="Civil Engineering">Civil Engineering</option>
+        <option value="Electrical Engineering">Electrical Engineering</option>
+      </select>
       <input type="text" id="className" placeholder="Class (e.g., Section A, FY) *" required />
       <input type="text" id="year" placeholder="Year (e.g., 1st Year, 2026) *" required />
-      <button type="submit">Add Student</button>
-    </form>
-
-    <div class="actions">
-      <input type="text" id="searchInput" placeholder="Search by name, enrollment, course, class, or year..." style="flex: 1; min-width: 240px;" />
-      <button type="button" class="btn-green" onclick="downloadCSV()">Download CSV File</button>
-      <button type="button" onclick="loadStudents()">Refresh</button>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Enrollment Number</th>
-            <th>Student Name</th>
-            <th>Father Name</th>
-            <th>Mobile Number</th>
-            <th>Course</th>
-            <th>Class</th>
-            <th>Year</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="studentTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <script>
-    const DB_URL = "https://student-management-syste-2016c-default-rtdb.firebaseio.com";
-    const STUDENTS_ENDPOINT = `${DB_URL}/students.json`;
-    let allStudents = [];
-
-    function setStatus(msg) {
-      document.getElementById("status").textContent = msg;
-    }
-
-    async function loadStudents() {
-      setStatus("Syncing data from Firebase...");
-      try {
-        const res = await fetch(STUDENTS_ENDPOINT);
-        const data = await res.json();
-        allStudents = data
-          ? Object.entries(data).map(([id, item]) => ({ id, ...item }))
-          : [];
-        renderTable(allStudents);
-        setStatus(`Total students: ${allStudents.length} (synced to cloud)`);
-      } catch (err) {
-        setStatus("Failed to load data.");
-      }
-    }
-
-    function renderTable(list) {
-      const tbody = document.getElementById("studentTableBody");
-      tbody.innerHTML = "";
-
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;">No student records found</td></tr>`;
-        return;
-      }
-
-      list.forEach((s) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${escapeHtml(s.enrollmentNo)}</td>
-          <td>${escapeHtml(s.studentName)}</td>
-          <td>${escapeHtml(s.fatherName)}</td>
-          <td>${escapeHtml(s.mobileNo)}</td>
-          <td>${escapeHtml(s.course)}</td>
-          <td>${escapeHtml(s.className)}</td>
-          <td>${escapeHtml(s.year)}</td>
-          <td><button class="btn-del" onclick="deleteStudent('${s.id}')">Delete</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    document.getElementById("studentForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const newStudent = {
-        enrollmentNo: document.getElementById("enrollmentNo").value.trim(),
-        studentName: document.getElementById("studentName").value.trim(),
-        fatherName: document.getElementById("fatherName").value.trim(),
-        mobileNo: document.getElementById("mobileNo").value.trim(),
-        course: document.getElementById("course").value.trim(),
-        className: document.getElementById("className").value.trim(),
-        year: document.getElementById("year").value.trim(),
-        createdAt: new Date().toISOString()
-      };
-
-      setStatus("Saving data...");
-      await fetch(STUDENTS_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newStudent)
-      });
-
-      e.target.reset();
-      await loadStudents();
-    });
-
-    async function deleteStudent(id) {
-      setStatus("Deleting record...");
-      await fetch(`${DB_URL}/students/${id}.json`, { method: "DELETE" });
-      await loadStudents();
-    }
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      const q = e.target.value.toLowerCase().trim();
-      const filtered = allStudents.filter((s) =>
-        [s.enrollmentNo, s.studentName, s.fatherName, s.mobileNo, s.course, s.className, s.year]
-          .some((val) => (val || "").toLowerCase().includes(q))
-      );
-      renderTable(filtered);
-    });
-
-    function downloadCSV() {
-      const headers = ["Enrollment No", "Student Name", "Father Name", "Mobile No", "Course", "Class", "Year"];
-      const rows = allStudents.map((s) => [
-        s.enrollmentNo,
-        s.studentName,
-        s.fatherName,
-        s.mobileNo,
-        s.course,
-        s.className,
-        s.year
-      ]);
-
-      const csvContent = [headers, ...rows]
-        .map((row) => row.map((cell) => `"${String(cell || "").replace(/"/g, '""')}"`).join(","))
-        .join("\n");
-
-      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "students-data.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    loadStudents();
-  </script>
-</body>
-</html>
+      <input type="text" id="attendance" placeholder="Attendance (e.g., 85% or Present) *" required
